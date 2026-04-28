@@ -63,12 +63,12 @@ def check_python():
     
     print(f"Python Version: {version}")
     
-    if major == 3 and minor >= 10:
+    if major == 3 and minor >= 9:
         print(f"✓ Python {version} is compatible")
         return True
     else:
         print(f"❌ Python {version} is too old")
-        print("   Please install Python 3.10 or newer")
+        print("   Please install Python 3.9 or newer")
         return False
 
 
@@ -197,7 +197,7 @@ def main():
         print("\nYour system is ready for RTX 4060 8GB optimization")
         print("\nNext steps:")
         print("  1. Run: python test_rtx4060.py")
-        print("  2. Start: python cli.py --gpu")
+        print("  2. Start: python cli.py")
     else:
         print("✗ SOME CHECKS FAILED")
         print("\nPlease fix the issues above")

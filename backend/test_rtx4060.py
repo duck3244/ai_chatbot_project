@@ -57,13 +57,13 @@ def test_xformers():
 def test_chatbot():
     """Test chatbot model loading"""
     print("\n" + "="*60)
-    print("4. Testing Chatbot Model (Llama 3.2)")
+    print("4. Testing Chatbot Model (KoGPT2)")
     print("="*60)
-    
+
     try:
         from models import ChatbotModel
-        
-        print("Loading Llama 3.2 1B model...")
+
+        print("Loading KoGPT2 model...")
         print("(This may take a few minutes on first run)")
         
         chatbot = ChatbotModel()
@@ -122,12 +122,12 @@ def test_image_generation():
     print("\n" + "="*60)
     print("5. Testing Image Generation (Stable Diffusion)")
     print("="*60)
-    
+
     try:
         from models import DiffusionModel
         import os
-        
-        print("Loading Stable Diffusion 2.1 model...")
+
+        print("Loading Stable Diffusion 1.4 model...")
         print("(This may take a few minutes on first run)")
         
         model = DiffusionModel()

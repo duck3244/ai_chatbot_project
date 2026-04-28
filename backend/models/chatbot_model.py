@@ -1,5 +1,6 @@
 """
-Chatbot model using Llama 3.2
+Chatbot model — KoGPT2 (skt/kogpt2-base-v2) by default.
+Supports Llama-style instruction models via the same class.
 """
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -9,7 +10,7 @@ from config import CHATBOT_MODEL
 
 class ChatbotModel:
     """
-    Conversational chatbot using Llama 3.2 1B Instruct model to koGPT
+    Conversational chatbot. Default model is KoGPT2; Llama-style models also supported.
     """
     
     def __init__(self, model_name: Optional[str] = None, device: Optional[str] = None):
@@ -43,9 +44,10 @@ class ChatbotModel:
         self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
         
         # RTX 4060 최적화 설정
+        # transformers <4.56은 torch_dtype만 인식. 4.56+는 둘 다 받음 → torch_dtype로 통일.
         model_kwargs = {
-            'dtype': torch.float16,  # torch_dtype -> dtype (deprecated 경고 제거)
-            'low_cpu_mem_usage': True,  # CPU 메모리 절약
+            'torch_dtype': torch.float16,
+            'low_cpu_mem_usage': True,
         }
         
         # GPT2 모델은 device_map 지원 안함

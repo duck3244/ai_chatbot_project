@@ -2,14 +2,22 @@
 Command-line interface for the AI chatbot
 """
 import argparse
+import os
 from main import ChatbotController
 from PIL import Image
 
 
+def _can_show_image() -> bool:
+    """True only when an interactive display is likely available."""
+    if os.name == 'nt' or os.uname().sysname == 'Darwin':
+        return True
+    return bool(os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'))
+
+
 class ChatbotCLI:
     """Command-line interface for chatbot"""
-    
-    def __init__(self, use_gpu: bool = False):
+
+    def __init__(self, use_gpu: bool = True):
         """
         Initialize CLI
         
@@ -80,12 +88,12 @@ class ChatbotCLI:
             print(f"\n프롬프트: {response.get('prompt', 'N/A')}")
             print(f"저장 위치: {response.get('image_path', 'N/A')}")
             
-            # Optionally display image if available
-            if response.get('image'):
+            # Optionally display image if a GUI is available
+            if response.get('image') and _can_show_image():
                 try:
                     response['image'].show()
-                except:
-                    pass
+                except Exception as e:
+                    print(f"(이미지 미리보기 실패: {e})")
         
         else:  # general_chat
             print("💬 챗봇:")
@@ -142,26 +150,26 @@ def main():
     )
     
     parser.add_argument(
-        '--gpu',
+        '--cpu',
         action='store_true',
-        help='Enable GPU acceleration for models'
+        help='Force CPU-only mode (use rule-based stubs)'
     )
-    
+
     parser.add_argument(
         '--demo',
         action='store_true',
         help='Run demo conversation instead of interactive mode'
     )
-    
+
     args = parser.parse_args()
-    
+
     if args.demo:
         # Run demo from main.py
         from main import demo_conversation
         demo_conversation()
     else:
-        # Run interactive CLI
-        cli = ChatbotCLI(use_gpu=args.gpu)
+        # Run interactive CLI (GPU by default)
+        cli = ChatbotCLI(use_gpu=not args.cpu)
         cli.run()
 
 

@@ -1,0 +1,32 @@
+[Unit]
+Description=AI Chatbot FastAPI (uvicorn, py39_pt conda env)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=duck
+Group=duck
+WorkingDirectory=/home/duck/PycharmProjects/ai_chatbot_project/backend
+
+# Use the conda env's python directly so we don't need `conda activate`.
+Environment=PATH=/home/duck/miniconda3/envs/py39_pt/bin:/usr/local/bin:/usr/bin:/bin
+Environment=CHATBOT_USE_GPU=1
+Environment=CHATBOT_EAGER_LOAD=1
+# Tighten this in real deployments. Empty list = same-origin only (StaticFiles serves SPA).
+Environment=CHATBOT_CORS_ORIGINS=
+
+ExecStart=/home/duck/miniconda3/envs/py39_pt/bin/python api_server.py
+
+Restart=on-failure
+RestartSec=10
+# GPU OOM 시 무한 재시작 방지
+StartLimitBurst=3
+StartLimitIntervalSec=300
+
+# Logging → journald (journalctl -u ai-chatbot -f)
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -13,7 +13,7 @@ from utils.data_processor import DataProcessor
 
 class DiffusionModel:
     """
-    Text-to-image generation using Stable Diffusion 2.1
+    Text-to-image generation. Default pipeline: Stable Diffusion 1.4 (config-driven).
     """
     
     def __init__(self, model_name: Optional[str] = None, device: Optional[str] = None):
@@ -101,6 +101,7 @@ class DiffusionModel:
         width: Optional[int] = None,
         height: Optional[int] = None,
         seed: Optional[int] = None,
+        skip_translation: bool = False,
     ) -> Image.Image:
         """
         Generate image from text prompt
@@ -130,8 +131,10 @@ class DiffusionModel:
         if negative_prompt is None:
             negative_prompt = "low quality, blurry, distorted, ugly, bad anatomy"
         
-        # Translate Korean prompt to English if needed
-        if any(ord(char) > 127 for char in prompt):
+        # Translate Korean prompt to English if needed.
+        # The built-in translator is a small dict-replace stub; callers that
+        # already pass English (frontend toggle) can skip it via skip_translation.
+        if not skip_translation and any(ord(char) > 127 for char in prompt):
             print("Translating Korean prompt to English...")
             prompt = self.data_processor.translate_to_english(prompt)
             print(f"Translated prompt: {prompt}")

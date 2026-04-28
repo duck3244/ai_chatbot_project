@@ -152,11 +152,15 @@ class StockPredictionModel(PredictionModel):
     """
     Specialized prediction model for stock prices
     """
-    
+
     def __init__(self):
         super().__init__()
         self.stock_name = None
-    
+        # Memoize per (stock, horizon). Sample data is regenerated each call
+        # with fresh randomness, so without this the same query keeps yielding
+        # different numbers and pays Prophet's ~5–10s fit cost every request.
+        self._cache: Dict[Tuple[str, int], Dict] = {}
+
     def load_stock_data(self, stock_name: str, use_sample: bool = True) -> pd.DataFrame:
         """
         Load stock data for prediction
@@ -191,29 +195,29 @@ class StockPredictionModel(PredictionModel):
     ) -> Dict:
         """
         Predict stock price for given stock
-        
+
         Args:
             stock_name: Name of stock
             days_ahead: Number of days to predict ahead
-            
+
         Returns:
             Prediction summary
         """
-        # Load data
+        cache_key = (stock_name, days_ahead)
+        cached = self._cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         data = self.load_stock_data(stock_name)
-        
-        # Train model
         self.train(data, date_column='date', value_column='price')
-        
-        # Predict
         forecast, summary = self.predict(periods=days_ahead)
-        
-        # Add stock name to summary
+
         summary['stock_name'] = stock_name
         summary['prediction_date'] = (
             datetime.now() + timedelta(days=days_ahead)
         ).strftime('%Y-%m-%d')
-        
+
+        self._cache[cache_key] = summary
         return summary
 
 
@@ -221,11 +225,13 @@ class RealEstatePredictionModel(PredictionModel):
     """
     Specialized prediction model for real estate prices
     """
-    
+
     def __init__(self):
         super().__init__()
         self.location = None
-    
+        # See StockPredictionModel._cache for rationale.
+        self._cache: Dict[Tuple[str, int], Dict] = {}
+
     def predict_real_estate_price(
         self,
         location: str,
@@ -233,32 +239,35 @@ class RealEstatePredictionModel(PredictionModel):
     ) -> Dict:
         """
         Predict real estate prices
-        
+
         Args:
             location: Location/region name
             months_ahead: Number of months to predict ahead
-            
+
         Returns:
             Prediction summary
         """
+        cache_key = (location, months_ahead)
+        cached = self._cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         self.location = location
-        
-        # Generate sample data (in production, use real data)
         print(f"Generating sample data for {location}")
         data = self.data_processor.generate_sample_stock_data(
             periods=730,  # 2 years of data
             initial_price=500000000,  # 5억 원
             volatility=0.01
         )
-        
-        # Train model
+
         self.train(data, date_column='date', value_column='price')
-        
-        # Predict (weekly frequency for real estate)
-        forecast, summary = self.predict(periods=months_ahead * 4, freq='W')
-        
-        # Add location info
+
+        # Predict using weekly frequency. 1 month ≈ 4.345 weeks; round to nearest week.
+        weeks = max(1, round(months_ahead * 4.345))
+        forecast, summary = self.predict(periods=weeks, freq='W')
+
         summary['location'] = location
         summary['prediction_period'] = f"{months_ahead}개월 후"
-        
+
+        self._cache[cache_key] = summary
         return summary
